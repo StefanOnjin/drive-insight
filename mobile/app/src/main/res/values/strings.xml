@@ -7,6 +7,13 @@
     <string name="history_title">Drive history</string>
     <string name="history_empty_title">No drives yet</string>
     <string name="history_empty_description">Your completed drives will appear here.</string>
+    <string name="history_error_title">Unable to load drives</string>
+    <string name="history_retry">Retry</string>
+    <string name="history_drive_summary">%1$s | %2$s</string>
+    <string name="history_drive_speed">Average %1$.1f km/h</string>
+    <string name="history_drive_score">Score %1$d</string>
+    <string name="history_drive_events">%1$d events</string>
+    <string name="history_value_unavailable">Not analyzed</string>
     <string name="record_title">Record drive</string>
     <string name="record_status_label">STATUS</string>
     <string name="record_status_ready">Ready</string>

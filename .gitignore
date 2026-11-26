@@ -14,7 +14,20 @@ tools/
 # Local planning notes
 docs/
 
-*.Development.local.json
+appsettings.*.local.json
 .env
+.env.*
+!.env.example
+
+# Local credentials and generated data
+*.jks
+*.keystore
+key.properties
+*.p12
+*.pfx
+*.log
+*.dump
+*.bak
+
 Thumbs.db
 .DS_Store
