@@ -25,6 +25,11 @@ public class DriveAdapter extends RecyclerView.Adapter<DriveAdapter.DriveViewHol
             DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH);
 
     private final List<DriveListItemResponse> drives = new ArrayList<>();
+    private final OnDriveClickListener clickListener;
+
+    public DriveAdapter(OnDriveClickListener clickListener) {
+        this.clickListener = clickListener;
+    }
 
     public void setDrives(List<DriveListItemResponse> newDrives) {
         drives.clear();
@@ -42,7 +47,7 @@ public class DriveAdapter extends RecyclerView.Adapter<DriveAdapter.DriveViewHol
 
     @Override
     public void onBindViewHolder(@NonNull DriveViewHolder holder, int position) {
-        holder.bind(drives.get(position));
+        holder.bind(drives.get(position), clickListener);
     }
 
     @Override
@@ -69,7 +74,7 @@ public class DriveAdapter extends RecyclerView.Adapter<DriveAdapter.DriveViewHol
             score = itemView.findViewById(R.id.driveScore);
         }
 
-        void bind(DriveListItemResponse drive) {
+        void bind(DriveListItemResponse drive, OnDriveClickListener clickListener) {
             date.setText(formatDate(drive.getStartedAt()));
             status.setText(formatStatus(drive.getStatus()));
             summary.setText(itemView.getContext().getString(
@@ -101,6 +106,8 @@ public class DriveAdapter extends RecyclerView.Adapter<DriveAdapter.DriveViewHol
                         drive.getScore()
                 ));
             }
+
+            itemView.setOnClickListener(view -> clickListener.onDriveClick(drive.getDriveId()));
         }
 
         private String formatDate(String value) {
@@ -146,5 +153,9 @@ public class DriveAdapter extends RecyclerView.Adapter<DriveAdapter.DriveViewHol
             int remainingSeconds = seconds % 60;
             return String.format(Locale.ENGLISH, "%d min %d sec", minutes, remainingSeconds);
         }
+    }
+
+    public interface OnDriveClickListener {
+        void onDriveClick(String driveId);
     }
 }

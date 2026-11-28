@@ -2,6 +2,7 @@ package com.driveinsight.mobile.data.repository;
 
 import com.driveinsight.mobile.data.api.DriveApiService;
 import com.driveinsight.mobile.data.api.RetrofitClient;
+import com.driveinsight.mobile.data.dto.response.DriveDetailResponse;
 import com.driveinsight.mobile.data.dto.response.DriveListItemResponse;
 
 import java.util.List;
@@ -41,8 +42,37 @@ public class DriveRepository {
         });
     }
 
+    public void getDrive(String driveId, DriveDetailCallback callback) {
+        apiService.getDrive(driveId).enqueue(new Callback<DriveDetailResponse>() {
+            @Override
+            public void onResponse(
+                    Call<DriveDetailResponse> call,
+                    Response<DriveDetailResponse> response
+            ) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                    return;
+                }
+
+                callback.onError("Request failed with status " + response.code());
+            }
+
+            @Override
+            public void onFailure(Call<DriveDetailResponse> call, Throwable throwable) {
+                String message = throwable.getMessage();
+                callback.onError(message == null ? "Unable to load drive details" : message);
+            }
+        });
+    }
+
     public interface DriveListCallback {
         void onSuccess(List<DriveListItemResponse> drives);
+
+        void onError(String message);
+    }
+
+    public interface DriveDetailCallback {
+        void onSuccess(DriveDetailResponse drive);
 
         void onError(String message);
     }

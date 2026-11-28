@@ -9,7 +9,21 @@
         android:id="@+id/historyFragment"
         android:name="com.driveinsight.mobile.ui.history.HistoryFragment"
         android:label="@string/nav_history"
-        tools:layout="@layout/fragment_history" />
+        tools:layout="@layout/fragment_history">
+        <action
+            android:id="@+id/action_historyFragment_to_driveDetailFragment"
+            app:destination="@id/driveDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/driveDetailFragment"
+        android:name="com.driveinsight.mobile.ui.history.DriveDetailFragment"
+        android:label="@string/detail_title"
+        tools:layout="@layout/fragment_drive_detail">
+        <argument
+            android:name="driveId"
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/recordFragment"

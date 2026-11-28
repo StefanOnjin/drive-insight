@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -43,7 +44,14 @@ public class HistoryFragment extends Fragment {
         errorState = view.findViewById(R.id.historyErrorState);
         errorMessageView = view.findViewById(R.id.historyErrorMessage);
 
-        adapter = new DriveAdapter();
+        adapter = new DriveAdapter(driveId -> {
+            Bundle arguments = new Bundle();
+            arguments.putString("driveId", driveId);
+            NavHostFragment.findNavController(this).navigate(
+                    R.id.action_historyFragment_to_driveDetailFragment,
+                    arguments
+            );
+        });
         driveList.setLayoutManager(new LinearLayoutManager(requireContext()));
         driveList.setAdapter(adapter);
 
