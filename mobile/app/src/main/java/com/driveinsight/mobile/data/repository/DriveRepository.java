@@ -2,8 +2,14 @@ package com.driveinsight.mobile.data.repository;
 
 import com.driveinsight.mobile.data.api.DriveApiService;
 import com.driveinsight.mobile.data.api.RetrofitClient;
+import com.driveinsight.mobile.data.dto.request.AddReadingsRequest;
+import com.driveinsight.mobile.data.dto.request.CreateDriveRequest;
+import com.driveinsight.mobile.data.dto.request.FinishDriveRequest;
+import com.driveinsight.mobile.data.dto.response.AddReadingsResponse;
+import com.driveinsight.mobile.data.dto.response.CreateDriveResponse;
 import com.driveinsight.mobile.data.dto.response.DriveDetailResponse;
 import com.driveinsight.mobile.data.dto.response.DriveListItemResponse;
+import com.driveinsight.mobile.data.dto.response.FinishDriveResponse;
 
 import java.util.List;
 
@@ -65,6 +71,83 @@ public class DriveRepository {
         });
     }
 
+    public void createDrive(CreateDriveRequest request, CreateDriveCallback callback) {
+        apiService.createDrive(request).enqueue(new Callback<CreateDriveResponse>() {
+            @Override
+            public void onResponse(
+                    Call<CreateDriveResponse> call,
+                    Response<CreateDriveResponse> response
+            ) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                    return;
+                }
+
+                callback.onError("Request failed with status " + response.code());
+            }
+
+            @Override
+            public void onFailure(Call<CreateDriveResponse> call, Throwable throwable) {
+                String message = throwable.getMessage();
+                callback.onError(message == null ? "Unable to create drive" : message);
+            }
+        });
+    }
+
+    public void addReadings(
+            String driveId,
+            AddReadingsRequest request,
+            AddReadingsCallback callback
+    ) {
+        apiService.addReadings(driveId, request).enqueue(new Callback<AddReadingsResponse>() {
+            @Override
+            public void onResponse(
+                    Call<AddReadingsResponse> call,
+                    Response<AddReadingsResponse> response
+            ) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                    return;
+                }
+
+                callback.onError("Request failed with status " + response.code());
+            }
+
+            @Override
+            public void onFailure(Call<AddReadingsResponse> call, Throwable throwable) {
+                String message = throwable.getMessage();
+                callback.onError(message == null ? "Unable to send readings" : message);
+            }
+        });
+    }
+
+    public void finishDrive(
+            String driveId,
+            FinishDriveRequest request,
+            FinishDriveCallback callback
+    ) {
+        apiService.finishDrive(driveId, request).enqueue(new Callback<FinishDriveResponse>() {
+            @Override
+            public void onResponse(
+                    Call<FinishDriveResponse> call,
+                    Response<FinishDriveResponse> response
+            ) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                    return;
+                }
+
+                callback.onError("Request failed with status " + response.code());
+            }
+
+            @Override
+            public void onFailure(Call<FinishDriveResponse> call, Throwable throwable) {
+                String message = throwable.getMessage();
+                callback.onError(message == null ? "Unable to finish drive" : message);
+            }
+        });
+    }
+
     public interface DriveListCallback {
         void onSuccess(List<DriveListItemResponse> drives);
 
@@ -73,6 +156,24 @@ public class DriveRepository {
 
     public interface DriveDetailCallback {
         void onSuccess(DriveDetailResponse drive);
+
+        void onError(String message);
+    }
+
+    public interface CreateDriveCallback {
+        void onSuccess(CreateDriveResponse response);
+
+        void onError(String message);
+    }
+
+    public interface AddReadingsCallback {
+        void onSuccess(AddReadingsResponse response);
+
+        void onError(String message);
+    }
+
+    public interface FinishDriveCallback {
+        void onSuccess(FinishDriveResponse response);
 
         void onError(String message);
     }

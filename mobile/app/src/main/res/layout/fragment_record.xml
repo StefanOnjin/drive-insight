@@ -45,6 +45,7 @@
         app:layout_constraintTop_toBottomOf="@id/recordTitle">
 
         <TextView
+            android:id="@+id/recordStatusValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
@@ -81,6 +82,7 @@
         app:strokeWidth="0dp" />
 
     <TextView
+        android:id="@+id/recordGpsStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"

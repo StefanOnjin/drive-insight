@@ -35,6 +35,10 @@
     <string name="record_status_ready">Ready</string>
     <string name="record_start">START</string>
     <string name="record_gps_idle">GPS idle</string>
+    <string name="record_location_ready">Location ready</string>
+    <string name="record_location_permission_granted">Precise location permission granted</string>
+    <string name="record_location_permission_required">Location permission required</string>
+    <string name="record_location_permission_denied">Allow precise location to record a drive</string>
     <string name="chat_title">Drive Assistant</string>
     <string name="chat_empty_title">No messages yet</string>
     <string name="chat_empty_description">Start a conversation about your drives.</string>
