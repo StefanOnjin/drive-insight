@@ -5,6 +5,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -12,14 +13,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.driveinsight.mobile.R;
+import com.google.android.material.button.MaterialButton;
 
 public class RecordFragment extends Fragment {
 
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
+    private RecordViewModel viewModel;
     private TextView statusValue;
     private TextView gpsStatus;
+    private MaterialButton startDriveButton;
 
     public RecordFragment() {
         super(R.layout.fragment_record);
@@ -31,7 +36,15 @@ public class RecordFragment extends Fragment {
 
         locationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(),
-                result -> updatePermissionStatus(hasPreciseLocationPermission())
+                result -> {
+                    boolean isGranted = hasPreciseLocationPermission();
+                    updatePermissionStatus(isGranted);
+                    if (isGranted && viewModel != null) {
+                        viewModel.startDrive();
+                    } else if (viewModel != null) {
+                        renderState(viewModel.getState().getValue());
+                    }
+                }
         );
     }
 
@@ -41,10 +54,23 @@ public class RecordFragment extends Fragment {
 
         statusValue = view.findViewById(R.id.recordStatusValue);
         gpsStatus = view.findViewById(R.id.recordGpsStatus);
+        startDriveButton = view.findViewById(R.id.startDriveButton);
+        viewModel = new ViewModelProvider(requireActivity()).get(RecordViewModel.class);
 
-        view.findViewById(R.id.startDriveButton).setOnClickListener(button -> {
+        startDriveButton.setOnClickListener(button -> {
+            RecordViewModel.State currentState = viewModel.getState().getValue();
+
+            if (currentState == RecordViewModel.State.RECORDING) {
+                viewModel.finishDrive();
+                return;
+            }
+
+            if (currentState != RecordViewModel.State.READY) {
+                return;
+            }
+
             if (hasPreciseLocationPermission()) {
-                updatePermissionStatus(true);
+                viewModel.startDrive();
                 return;
             }
 
@@ -53,6 +79,13 @@ public class RecordFragment extends Fragment {
                     Manifest.permission.ACCESS_COARSE_LOCATION,
                     Manifest.permission.ACCESS_FINE_LOCATION
             });
+        });
+
+        viewModel.getState().observe(getViewLifecycleOwner(), this::renderState);
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
+            if (message != null) {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            }
         });
 
         updatePermissionStatus(hasPreciseLocationPermission());
@@ -71,11 +104,38 @@ public class RecordFragment extends Fragment {
         }
 
         if (isGranted) {
-            statusValue.setText(R.string.record_location_ready);
             gpsStatus.setText(R.string.record_location_permission_granted);
         } else {
-            statusValue.setText(R.string.record_status_ready);
             gpsStatus.setText(R.string.record_location_permission_denied);
+        }
+    }
+
+    private void renderState(RecordViewModel.State state) {
+        if (state == null || statusValue == null || startDriveButton == null) {
+            return;
+        }
+
+        switch (state) {
+            case READY:
+                statusValue.setText(R.string.record_status_ready);
+                startDriveButton.setText(R.string.record_start);
+                startDriveButton.setEnabled(true);
+                break;
+            case STARTING:
+                statusValue.setText(R.string.record_status_starting);
+                startDriveButton.setText(R.string.record_start);
+                startDriveButton.setEnabled(false);
+                break;
+            case RECORDING:
+                statusValue.setText(R.string.record_status_recording);
+                startDriveButton.setText(R.string.record_stop);
+                startDriveButton.setEnabled(true);
+                break;
+            case FINISHING:
+                statusValue.setText(R.string.record_status_finishing);
+                startDriveButton.setText(R.string.record_stop);
+                startDriveButton.setEnabled(false);
+                break;
         }
     }
 }

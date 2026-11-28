@@ -33,7 +33,11 @@
     <string name="record_title">Record drive</string>
     <string name="record_status_label">STATUS</string>
     <string name="record_status_ready">Ready</string>
+    <string name="record_status_starting">Starting</string>
+    <string name="record_status_recording">Recording</string>
+    <string name="record_status_finishing">Finishing</string>
     <string name="record_start">START</string>
+    <string name="record_stop">STOP</string>
     <string name="record_gps_idle">GPS idle</string>
     <string name="record_location_ready">Location ready</string>
     <string name="record_location_permission_granted">Precise location permission granted</string>
