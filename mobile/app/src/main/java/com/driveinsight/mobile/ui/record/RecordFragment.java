@@ -3,6 +3,7 @@ package com.driveinsight.mobile.ui.record;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,7 +21,7 @@ import com.google.android.material.button.MaterialButton;
 
 public class RecordFragment extends Fragment {
 
-    private ActivityResultLauncher<String[]> locationPermissionLauncher;
+    private ActivityResultLauncher<String[]> permissionLauncher;
     private RecordViewModel viewModel;
     private TextView statusValue;
     private TextView gpsStatus;
@@ -34,15 +35,20 @@ public class RecordFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        locationPermissionLauncher = registerForActivityResult(
+        permissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(),
                 result -> {
-                    boolean isGranted = hasPreciseLocationPermission();
-                    updatePermissionStatus(isGranted);
-                    if (isGranted && viewModel != null) {
+                    boolean hasLocation = hasPreciseLocationPermission();
+                    updatePermissionStatus(hasLocation);
+                    if (hasRequiredPermissions() && viewModel != null) {
                         viewModel.startDrive();
                     } else if (viewModel != null) {
                         renderState(viewModel.getState().getValue());
+                        Toast.makeText(
+                                requireContext(),
+                                R.string.record_permissions_required,
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 }
         );
@@ -69,16 +75,13 @@ public class RecordFragment extends Fragment {
                 return;
             }
 
-            if (hasPreciseLocationPermission()) {
+            if (hasRequiredPermissions()) {
                 viewModel.startDrive();
                 return;
             }
 
             statusValue.setText(R.string.record_location_permission_required);
-            locationPermissionLauncher.launch(new String[]{
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-            });
+            permissionLauncher.launch(getRequiredPermissions());
         });
 
         viewModel.getState().observe(getViewLifecycleOwner(), this::renderState);
@@ -96,6 +99,33 @@ public class RecordFragment extends Fragment {
                 requireContext(),
                 Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasNotificationPermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasRequiredPermissions() {
+        return hasPreciseLocationPermission() && hasNotificationPermission();
+    }
+
+    private String[] getRequiredPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return new String[]{
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.POST_NOTIFICATIONS
+            };
+        }
+
+        return new String[]{
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION
+        };
     }
 
     private void updatePermissionStatus(boolean isGranted) {

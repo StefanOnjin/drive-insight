@@ -43,6 +43,10 @@
     <string name="record_location_permission_granted">Precise location permission granted</string>
     <string name="record_location_permission_required">Location permission required</string>
     <string name="record_location_permission_denied">Allow precise location to record a drive</string>
+    <string name="record_permissions_required">Location and notification permissions are required</string>
+    <string name="recording_notification_channel">Drive recording</string>
+    <string name="recording_notification_title">Drive Insight</string>
+    <string name="recording_notification_text">Drive recording is active</string>
     <string name="chat_title">Drive Assistant</string>
     <string name="chat_empty_title">No messages yet</string>
     <string name="chat_empty_description">Start a conversation about your drives.</string>
